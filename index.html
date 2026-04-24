@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ganesh Auto Consulting</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--primary:#1a1a2e;--primary-light:#16213e;--accent:#e94560;--gold:#d4a017;--card:#162447;--text:#eaeaea;--muted:#a0a8b8;--border:rgba(233,69,96,0.2);--green:#27ae60;--red:#e74c3c;--blue:#2980b9;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans',sans-serif;background:var(--primary);color:var(--text);min-height:100vh;}
+  /* LOADER */
+  #loader{position:fixed;inset:0;background:var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.5s;}
+  #loader .gear{font-size:60px;animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #loader h1{font-family:'Rajdhani',sans-serif;font-size:2rem;color:var(--accent);margin-top:1rem;letter-spacing:3px;}
+  /* LOGIN */
+  #login-page{display:none;position:fixed;inset:0;background:var(--primary);align-items:center;justify-content:center;z-index:100;}
+  #login-page.active{display:flex;}
+  .login-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:380px;box-shadow:0 0 60px rgba(233,69,96,0.15);}
+  .login-logo{text-align:center;margin-bottom:2rem;}
+  .login-logo .gear-icon{font-size:3rem;display:block;}
+  .login-logo h1{font-family:'Rajdhani',sans-serif;font-size:1.4rem;color:var(--accent);letter-spacing:2px;margin-top:0.5rem;}
+  .login-logo p{font-size:0.75rem;color:var(--muted);letter-spacing:1px;}
+  .form-group{margin-bottom:1.2rem;}
+  .form-group label{display:block;font-size:0.8rem;color:var(--muted);margin-bottom:0.4rem;letter-spacing:1px;text-transform:uppercase;}
+  .form-group input{width:100%;background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;color:var(--text);font-size:0.95rem;outline:none;transition:border 0.2s;}
+  .form-group input:focus{border-color:var(--accent);}
+  .btn-login{width:100%;background:var(--accent);border:none;border-radius:8px;padding:0.85rem;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all 0.2s;}
+  .btn-login:hover{background:#c73652;transform:translateY(-1px);}
+  .login-err{color:var(--accent);font-size:0.85rem;text-align:center;margin-top:0.5rem;display:none;}
+  /* APP */
+  #app{display:none;}
+  #app.active{display:flex;}
+  .sidebar{width:240px;min-height:100vh;background:var(--primary-light);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:50;}
+  .sidebar-header{padding:1.5rem 1.2rem;border-bottom:1px solid var(--border);}
+  .sidebar-header .gear{font-size:1.8rem;}
+  .sidebar-header h2{font-family:'Rajdhani',sans-serif;font-size:1rem;color:var(--accent);letter-spacing:2px;line-height:1.2;margin-top:0.3rem;}
+  .sidebar-header p{font-size:0.7rem;color:var(--muted);letter-spacing:1px;}
+  .sidebar-nav{flex:1;padding:1rem 0;}
+  .nav-item{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.2rem;cursor:pointer;transition:all 0.2s;border-left:3px solid transparent;color:var(--muted);font-size:0.9rem;}
+  .nav-item:hover{background:rgba(233,69,96,0.08);color:var(--text);}
+  .nav-item.active{border-left-color:var(--accent);background:rgba(233,69,96,0.12);color:var(--accent);}
+  .nav-icon{font-size:1.1rem;width:20px;text-align:center;}
+  .sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border);}
+  .btn-logout{width:100%;background:transparent;border:1px solid var(--accent);border-radius:8px;padding:0.6rem;color:var(--accent);font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+  .btn-logout:hover{background:var(--accent);color:#fff;}
+  .main{margin-left:240px;min-height:100vh;padding:1.5rem;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .page-header{margin-bottom:1.5rem;}
+  .page-header h1{font-family:'Rajdhani',sans-serif;font-size:1.8rem;letter-spacing:2px;}
+  .page-header p{color:var(--muted);font-size:0.85rem;margin-top:0.2rem;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;position:relative;overflow:hidden;}
+  .stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:0.08;transform:translate(20px,-20px);}
+  .stat-card.red::after{background:var(--accent);}
+  .stat-card.gold::after{background:var(--gold);}
+  .stat-card.green::after{background:var(--green);}
+  .stat-card.blue::after{background:var(--blue);}
+  .stat-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .stat-val{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;margin:0.3rem 0;}
+  .stat-val.red{color:var(--accent);}
+  .stat-val.gold{color:var(--gold);}
+  .stat-val.green{color:var(--green);}
+  .stat-val.blue{color:var(--blue);}
+  .stat-sub{font-size:0.75rem;color:var(--muted);}
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:0.875rem;}
+  th{background:rgba(233,69,96,0.1);color:var(--muted);text-align:left;padding:0.75rem 1rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);}
+  td{padding:0.75rem 1rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+  tr:hover td{background:rgba(255,255,255,0.02);}
+  .form-row{display:grid;gap:1rem;margin-bottom:1rem;}
+  .form-row.cols-2{grid-template-columns:1fr 1fr;}
+  .form-row.cols-3{grid-template-columns:1fr 1fr 1fr;}
+  .form-row.cols-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+  .f-group{display:flex;flex-direction:column;gap:0.3rem;}
+  .f-group label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .f-group input,.f-group select,.f-group textarea{background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.65rem 0.9rem;color:var(--text);font-size:0.875rem;outline:none;transition:border 0.2s;font-family:'Noto Sans',sans-serif;}
+  .f-group input:focus,.f-group select:focus,.f-group textarea:focus{border-color:var(--accent);}
+  .f-group select option{background:var(--primary);}
+  .btn{padding:0.6rem 1.2rem;border-radius:8px;font-size:0.875rem;cursor:pointer;border:none;transition:all 0.2s;font-family:'Noto Sans',sans-serif;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#c73652;}
+  .btn-success{background:var(--green);color:#fff;}
+  .btn-danger{background:var(--red);color:#fff;}
+  .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+  .btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-gold{background:var(--gold);color:#1a1a2e;}
+  .badge{display:inline-block;padding:0.25rem 0.6rem;border-radius:20px;font-size:0.7rem;font-weight:600;letter-spacing:0.5px;}
+  .badge-green{background:rgba(39,174,96,0.15);color:#27ae60;}
+  .badge-red{background:rgba(231,76,60,0.15);color:#e74c3c;}
+  .badge-gold{background:rgba(212,160,23,0.15);color:#d4a017;}
+  .badge-blue{background:rgba(41,128,185,0.15);color:#2980b9;}
+  .action-btn{padding:0.3rem 0.7rem;border-radius:6px;font-size:0.75rem;cursor:pointer;border:none;transition:all 0.2s;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:90%;max-width:600px;max-height:90vh;overflow-y:auto;padding:1.5rem;}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+  .modal-header h3{font-family:'Rajdhani',sans-serif;font-size:1.3rem;letter-spacing:1px;}
+  .modal-close{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer;line-height:1;}
+  .modal-close:hover{color:var(--accent);}
+  .bar-chart{display:flex;align-items:flex-end;gap:8px;height:140px;padding-bottom:0.5rem;}
+  .bar{flex:1;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.8;transition:opacity 0.2s;position:relative;min-width:20px;}
+  .bar:hover{opacity:1;}
+  .bar-amount{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.65rem;color:var(--accent);white-space:nowrap;}
+  .print-area{display:none;}
+  @media print{
+    body>*:not(.print-area){display:none!important;}
+    .print-area{display:block!important;}
+    .bill-sheet{font-family:'Noto Sans',sans-serif;padding:15mm;max-width:210mm;margin:0 auto;color:#111;}
+    .bill-header{text-align:center;border-bottom:3px double #111;padding-bottom:12px;margin-bottom:16px;}
+    .bill-header h1{font-size:22pt;font-weight:700;letter-spacing:3px;}
+    .bill-header p{font-size:9pt;color:#555;}
+    .bill-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;font-size:9pt;}
+    .bill-section-title{font-size:10pt;font-weight:700;border-bottom:1px solid #aaa;margin-bottom:6px;padding-bottom:4px;text-transform:uppercase;letter-spacing:1px;}
+    .bill-table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:16px;}
+    .bill-table th{background:#f0f0f0;border:1px solid #ccc;padding:6px 8px;text-align:left;}
+    .bill-table td{border:1px solid #ccc;padding:6px 8px;}
+    .bill-total{text-align:right;font-size:11pt;margin-top:8px;}
+    .bill-total strong{font-size:14pt;}
+    .bill-footer{margin-top:24px;text-align:center;font-size:8pt;color:#888;border-top:1px solid #ccc;padding-top:12px;}
+    .bill-sign{display:flex;justify-content:space-between;margin-top:40px;font-size:9pt;}
+  }
+  .search-bar{display:flex;gap:0.75rem;margin-bottom:1rem;align-items:center;}
+  .search-bar input{flex:1;background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.6rem 1rem;color:var(--text);font-size:0.875rem;outline:none;}
+  .search-bar input:focus{border-color:var(--accent);}
+  .sec-title{font-family:'Rajdhani',sans-serif;font-size:1rem;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;}
+  .sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .tab-bar{display:flex;gap:0.5rem;margin-bottom:1.5rem;}
+  .tab-btn{padding:0.5rem 1.2rem;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:0.85rem;cursor:pointer;transition:all 0.2s;}
+  .tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .spare-item-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:0.5rem;align-items:center;margin-bottom:0.5rem;}
+  .spare-item-row input,.spare-item-row select{background:var(--primary);border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.7rem;color:var(--text);font-size:0.8rem;outline:none;}
+  .spare-item-row input:focus,.spare-item-row select:focus{border-color:var(--accent);}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:var(--primary);}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  .empty-state{text-align:center;padding:3rem;color:var(--muted);}
+  .empty-state .icon{font-size:3rem;margin-bottom:1rem;}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;}
+  .mt-1{margin-top:1rem;}.mb-1{margin-bottom:1rem;}
+  /* Spinner overlay for async ops */
+  .spin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;align-items:center;justify-content:center;}
+  .spin-overlay.show{display:flex;}
+  .spin-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center;}
+  .spin-box .spin{font-size:2.5rem;animation:spin 0.8s linear infinite;display:block;margin-bottom:0.5rem;}
+</style>
+</head>
+<body>
+
+<!-- LOADING SPINNER -->
+<div id="loader">
+  <div class="gear">⚙️</div>
+  <h1>GANESH AUTO CONSULTING</h1>
+  <p style="color:var(--muted);margin-top:0.5rem;font-size:0.8rem;letter-spacing:2px;">CONNECTING TO SERVER...</p>
+</div>
+
+<!-- ASYNC SPINNER -->
+<div class="spin-overlay" id="spin-overlay">
+  <div class="spin-box">
+    <span class="spin">⚙️</span>
+    <div style="font-size:0.9rem;color:var(--muted);">Please wait...</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="gear-icon">⚙️</span>
+      <h1>GANESH AUTO CONSULTING</h1>
+      <p>ADMIN PORTAL</p>
+    </div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="Enter username" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+    <button class="btn-login" onclick="doLogin()">LOGIN →</button>
+    <div class="login-err" id="login-err">Invalid credentials</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="gear">⚙️</div>
+      <h2>GANESH AUTO<br>CONSULTING</h2>
+      <p>ADMIN PANEL</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-item" data-page="income"    onclick="showPage('income',this)"><span class="nav-icon">💰</span>Income Reports</div>
+      <div class="nav-item" data-page="spares"    onclick="showPage('spares',this)"><span class="nav-icon">🔧</span>Spares Inventory</div>
+      <div class="nav-item" data-page="customers" onclick="showPage('customers',this)"><span class="nav-icon">👥</span>Customers</div>
+      <div class="nav-item" data-page="billing"   onclick="showPage('billing',this)"><span class="nav-icon">🧾</span>Billing</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.5rem;">Logged in as Admin</div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>📊 Daily Dashboard</h1>
+        <p id="dash-date"></p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card red"><div class="stat-label">Today's Income</div><div class="stat-val red" id="dash-today">₹0</div><div class="stat-sub" id="dash-today-count">0 services</div></div>
+        <div class="stat-card gold"><div class="stat-label">This Month</div><div class="stat-val gold" id="dash-month">₹0</div><div class="stat-sub" id="dash-month-count">0 services</div></div>
+        <div class="stat-card green"><div class="stat-label">Total Customers</div><div class="stat-val green" id="dash-cust">0</div><div class="stat-sub">Registered</div></div>
+        <div class="stat-card blue"><div class="stat-label">Spares in Stock</div><div class="stat-val blue" id="dash-spares">0</div><div class="stat-sub">Items</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;">
+        <div class="card">
+          <div class="sec-title">Weekly Income (Last 7 Days)</div>
+          <div id="weekly-chart" class="bar-chart"></div>
+          <div id="weekly-labels" style="display:flex;gap:8px;margin-top:0.2rem;"></div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Recent Services</div>
+          <div id="recent-services" style="font-size:0.85rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="page" id="page-income">
+      <div class="page-header"><h1>💰 Income Reports</h1><p>Track daily, monthly and yearly revenue</p></div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchIncomeTab('daily',this)">Daily</button>
+        <button class="tab-btn" onclick="switchIncomeTab('monthly',this)">Monthly</button>
+        <button class="tab-btn" onclick="switchIncomeTab('yearly',this)">Yearly</button>
+      </div>
+      <div id="income-daily">
+        <div class="card mb-1">
+          <div class="flex-between mb-1">
+            <div class="sec-title" style="margin:0">Daily Income</div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <input type="date" id="filter-date" style="background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);outline:none;"/>
+              <button class="btn btn-primary" onclick="filterDaily()">Filter</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Bill No</th><th>Customer</th><th>Vehicle</th><th>Date</th><th>Labour</th><th>Amount</th></tr></thead><tbody id="daily-tbody"></tbody></table></div>
+          <div style="text-align:right;margin-top:1rem;font-family:'Rajdhani',sans-serif;font-size:1.2rem;">Total: <span id="daily-total" style="color:var(--accent);">₹0</span></div>
+        </div>
+      </div>
+      <div id="income-monthly" style="display:none;">
+        <div class="card mb-1">
+          <div class="flex-between mb-1">
+            <div class="sec-title" style="margin:0">Monthly Income</div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <select id="filter-month" style="background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);outline:none;">
+                <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Apr</option>
+                <option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Aug</option>
+                <option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+              <input type="number" id="filter-month-year" style="background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);outline:none;width:80px;" />
+              <button class="btn btn-primary" onclick="filterMonthly()">Filter</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Bill No</th><th>Customer</th><th>Vehicle</th><th>Date</th><th>Labour</th><th>Amount</th></tr></thead><tbody id="monthly-tbody"></tbody></table></div>
+          <div style="text-align:right;margin-top:1rem;font-family:'Rajdhani',sans-serif;font-size:1.2rem;">Total: <span id="monthly-total" style="color:var(--gold);">₹0</span></div>
+        </div>
+      </div>
+      <div id="income-yearly" style="display:none;">
+        <div class="card mb-1">
+          <div class="flex-between mb-1">
+            <div class="sec-title" style="margin:0">Yearly Income</div>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+              <input type="number" id="filter-year" style="background:var(--primary);border:1px solid var(--border);border-radius:8px;padding:0.5rem;color:var(--text);outline:none;width:90px;"/>
+              <button class="btn btn-primary" onclick="filterYearly()">Filter</button>
+            </div>
+          </div>
+          <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="stat-card gold"><div class="stat-label">Total Revenue</div><div class="stat-val gold" id="yr-revenue">₹0</div></div>
+            <div class="stat-card green"><div class="stat-label">Total Services</div><div class="stat-val green" id="yr-services">0</div></div>
+            <div class="stat-card blue"><div class="stat-label">Avg per Service</div><div class="stat-val blue" id="yr-avg">₹0</div></div>
+          </div>
+          <div class="sec-title mt-1">Month-wise Breakdown</div>
+          <div class="table-wrap"><table><thead><tr><th>Month</th><th>Services</th><th>Revenue</th></tr></thead><tbody id="yearly-tbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPARES -->
+    <div class="page" id="page-spares">
+      <div class="page-header flex-between">
+        <div><h1>🔧 Spares Inventory</h1><p>Manage spare parts and stock</p></div>
+        <button class="btn btn-primary" onclick="openSpareModal()">+ Add Spare</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="spare-search" placeholder="Search by spare name, part number..." oninput="loadSpares()" />
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Part Name</th><th>Part No.</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Stock Value</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="spares-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="page-header flex-between">
+        <div><h1>👥 Customers</h1><p>Customer vehicle & service records</p></div>
+        <button class="btn btn-primary" onclick="openCustModal()">+ Add Customer</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="cust-search" placeholder="Search by name, phone, vehicle no..." oninput="loadCustomers()" />
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Vehicle</th><th>Reg. No</th><th>Last Service</th><th>Next Service</th><th>Actions</th></tr></thead>
+          <tbody id="customers-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="page-billing">
+      <div class="page-header flex-between">
+        <div><h1>🧾 Billing</h1><p>Generate service bills</p></div>
+        <button class="btn btn-primary" onclick="openBillModal()">+ New Bill</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="bill-search" placeholder="Search bills..." oninput="loadBills()" />
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bill No</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Labour</th><th>Amount</th><th>Actions</th></tr></thead>
+          <tbody id="bills-tbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- SPARE MODAL -->
+<div class="modal-overlay" id="spare-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="spare-modal-title">Add Spare Part</h3>
+      <button class="modal-close" onclick="closeModal('spare-modal')">×</button>
+    </div>
+    <input type="hidden" id="spare-edit-id" />
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Part Name *</label><input id="spare-name" placeholder="e.g. Engine Oil" /></div>
+      <div class="f-group"><label>Part Number</label><input id="spare-partno" placeholder="e.g. EO-001" /></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Category</label>
+        <select id="spare-cat">
+          <option>Engine Parts</option><option>Brake Parts</option><option>Electrical</option><option>Filters</option>
+          <option>Lubricants</option><option>Chain & Sprocket</option><option>Body Parts</option><option>Others</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Quantity</label><input type="number" id="spare-qty" placeholder="0" min="0" /></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Unit Price (₹)</label><input type="number" id="spare-price" placeholder="0.00" step="0.01" /></div>
+      <div class="f-group"><label>Min Stock Alert</label><input type="number" id="spare-minstock" placeholder="5" /></div>
+    </div>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+      <button class="btn btn-outline" onclick="closeModal('spare-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSpare()">Save Spare</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal-overlay" id="cust-modal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header">
+      <h3 id="cust-modal-title">Add Customer</h3>
+      <button class="modal-close" onclick="closeModal('cust-modal')">×</button>
+    </div>
+    <input type="hidden" id="cust-edit-id" />
+    <div class="sec-title">Personal Info</div>
+    <div class="form-row cols-3">
+      <div class="f-group"><label>Full Name *</label><input id="cust-name" placeholder="Customer name" /></div>
+      <div class="f-group"><label>Phone *</label><input id="cust-phone" placeholder="Mobile number" /></div>
+      <div class="f-group"><label>Alt. Phone</label><input id="cust-phone2" placeholder="Optional" /></div>
+    </div>
+    <div class="form-row">
+      <div class="f-group"><label>Address</label><textarea id="cust-addr" rows="2" placeholder="Full address"></textarea></div>
+    </div>
+    <div class="sec-title">Vehicle Info</div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Vehicle Name *</label><input id="cust-vname" placeholder="e.g. Honda Activa" /></div>
+      <div class="f-group"><label>Registration No *</label><input id="cust-regno" placeholder="e.g. TN01AB1234" /></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Last Serviced Date</label><input type="date" id="cust-sdate" /></div>
+      <div class="f-group"><label>Last Serviced KM</label><input type="number" id="cust-skm" placeholder="e.g. 12500" /></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Next Service Date</label><input type="date" id="cust-ndate" /></div>
+      <div class="f-group"><label>Next Service KM</label><input type="number" id="cust-nkm" placeholder="e.g. 15000" /></div>
+    </div>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+      <button class="btn btn-outline" onclick="closeModal('cust-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW CUSTOMER MODAL -->
+<div class="modal-overlay" id="view-cust-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Customer Details</h3>
+      <button class="modal-close" onclick="closeModal('view-cust-modal')">×</button>
+    </div>
+    <div id="view-cust-body"></div>
+  </div>
+</div>
+
+<!-- BILL MODAL -->
+<div class="modal-overlay" id="bill-modal">
+  <div class="modal" style="max-width:820px;">
+    <div class="modal-header">
+      <h3>New Service Bill</h3>
+      <button class="modal-close" onclick="closeModal('bill-modal')">×</button>
+    </div>
+    <div class="sec-title">Service Info</div>
+    <div class="form-row cols-3">
+      <div class="f-group"><label>Bill No</label><input id="bill-no" readonly style="opacity:0.6;" /></div>
+      <div class="f-group"><label>Service Date *</label><input type="date" id="bill-date" /></div>
+      <div class="f-group"><label>Labour / Technician *</label><input id="bill-labour" placeholder="Technician name" /></div>
+    </div>
+    <div class="sec-title">Customer & Vehicle</div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Customer *</label>
+        <select id="bill-cust" onchange="fillCustDetails()">
+          <option value="">-- Select Customer --</option>
+        </select>
+      </div>
+      <div class="f-group"><label>Phone</label><input id="bill-phone" readonly style="opacity:0.6;" /></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="f-group"><label>Bike Name</label><input id="bill-vname" placeholder="Vehicle name" /></div>
+      <div class="f-group"><label>Registration No</label><input id="bill-regno" placeholder="Reg. number" /></div>
+    </div>
+    <div class="form-row cols-4">
+      <div class="f-group"><label>Current KM</label><input type="number" id="bill-curkm" placeholder="e.g. 12500" /></div>
+      <div class="f-group"><label>Next Service Date</label><input type="date" id="bill-nextdate" /></div>
+      <div class="f-group"><label>Next Service KM</label><input type="number" id="bill-nextkm" placeholder="e.g. 15000" /></div>
+      <div class="f-group"><label>Labour Charge (₹)</label><input type="number" id="bill-labour-charge" placeholder="0" oninput="calcBillTotal()" /></div>
+    </div>
+    <div class="sec-title">Spares Used</div>
+    <div id="spare-items-wrap"></div>
+    <button class="btn btn-outline mb-1" onclick="addSpareRow()">+ Add Spare Item</button>
+    <div style="background:var(--primary);border-radius:8px;padding:1rem;display:flex;justify-content:flex-end;align-items:center;gap:2rem;">
+      <div style="text-align:right;"><div style="font-size:0.8rem;color:var(--muted);">Spares Total</div><div style="font-size:1.1rem;font-weight:600;" id="bill-spare-total">₹0</div></div>
+      <div style="text-align:right;"><div style="font-size:0.8rem;color:var(--muted);">Labour Charge</div><div style="font-size:1.1rem;font-weight:600;" id="bill-labour-display">₹0</div></div>
+      <div style="text-align:right;"><div style="font-size:0.8rem;color:var(--muted);">Grand Total</div><div style="font-size:1.4rem;font-weight:700;color:var(--accent);" id="bill-grand-total">₹0</div></div>
+    </div>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem;">
+      <button class="btn btn-outline" onclick="closeModal('bill-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBill()">Save Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div class="print-area" id="print-bill"></div>
+
+<script>
+// ============================================================
+// CONFIG — change this to your XAMPP folder name if different
+// ============================================================
+const API = 'api.php';   // relative path — works when both files are in the same folder
+
+// Cache for customers list (used in billing dropdown)
+let _customers = [];
+let _spares    = [];
+
+// ============================================================
+// HELPERS
+// ============================================================
+function spin(show) {
+  document.getElementById('spin-overlay').classList.toggle('show', show);
+}
+
+async function api(action, params = {}, method = 'GET') {
+  try {
+    let url = `${API}?action=${action}`;
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (method === 'POST') {
+      opts.body = JSON.stringify(params);
+    } else {
+      Object.entries(params).forEach(([k, v]) => url += `&${k}=${encodeURIComponent(v)}`);
+    }
+    const res  = await fetch(url, opts);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    return data;
+  } catch (e) {
+    alert('Error: ' + e.message);
+    throw e;
+  }
+}
+
+function fmtInr(n) { return '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:0, maximumFractionDigits:2}); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============================================================
+// INIT & AUTH
+// ============================================================
+window.onload = async function() {
+  try {
+    const s = await api('check_session');
+    document.getElementById('loader').style.opacity = '0';
+    setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 500);
+    if (s.logged_in) {
+      document.getElementById('app').classList.add('active');
+      loadDashboard();
+    } else {
+      document.getElementById('login-page').classList.add('active');
+    }
+  } catch(e) {
+    document.getElementById('loader').innerHTML = `<div style="color:var(--accent);text-align:center;padding:2rem;"><div style="font-size:2rem;margin-bottom:1rem;">⚠️</div><h2>Cannot connect to server</h2><p style="color:var(--muted);margin-top:0.5rem;">Make sure XAMPP is running and this file is in:<br><strong>C:/xampp/htdocs/ganesh_auto/</strong></p></div>`;
+  }
+};
+
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value.trim();
+  if (!username || !password) return;
+  spin(true);
+  try {
+    await api('login', { username, password }, 'POST');
+    document.getElementById('login-page').classList.remove('active');
+    document.getElementById('app').classList.add('active');
+    loadDashboard();
+  } catch(e) {
+    document.getElementById('login-err').style.display = 'block';
+    document.getElementById('login-err').textContent = 'Invalid credentials';
+  } finally { spin(false); }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-page').classList.contains('active')) doLogin();
+});
+
+async function doLogout() {
+  await api('logout', {}, 'POST');
+  document.getElementById('app').classList.remove('active');
+  document.getElementById('login-page').classList.add('active');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'spares')    loadSpares();
+  if (name === 'customers') loadCustomers();
+  if (name === 'billing')   loadBills();
+  if (name === 'income')    filterDaily();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function loadDashboard() {
+  document.getElementById('dash-date').textContent =
+    new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  spin(true);
+  try {
+    const [dash, weekly, recent] = await Promise.all([
+      api('get_dashboard'), api('get_weekly'), api('get_recent')
+    ]);
+    document.getElementById('dash-today').textContent     = fmtInr(dash.today_income);
+    document.getElementById('dash-today-count').textContent = dash.today_count + ' services';
+    document.getElementById('dash-month').textContent     = fmtInr(dash.month_income);
+    document.getElementById('dash-month-count').textContent = dash.month_count + ' services';
+    document.getElementById('dash-cust').textContent      = dash.customer_count;
+    document.getElementById('dash-spares').textContent    = dash.spare_count;
+
+    // Weekly chart
+    const amounts  = weekly.map(w => parseFloat(w.total));
+    const dayNames = weekly.map(w => new Date(w.date).toLocaleDateString('en-IN', { weekday:'short' }));
+    const max      = Math.max(...amounts, 1);
+    document.getElementById('weekly-chart').innerHTML = amounts.map((a, i) =>
+      `<div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+        <div class="bar" style="height:${Math.round((a/max)*120)}px;width:100%;position:relative;">
+          ${a>0?`<div class="bar-amount">${fmtInr(a)}</div>`:''}
+        </div>
+      </div>`).join('');
+    document.getElementById('weekly-labels').innerHTML = dayNames.map(d =>
+      `<div style="flex:1;text-align:center;font-size:0.65rem;color:var(--muted);">${d}</div>`).join('');
+
+    // Recent services
+    document.getElementById('recent-services').innerHTML = recent.length === 0
+      ? '<div style="color:var(--muted);text-align:center;padding:1rem;">No services yet</div>'
+      : recent.map(b => `<div style="display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+          <div><div style="font-size:0.875rem;">${b.cust_name||'Walk-in'}</div><div style="font-size:0.75rem;color:var(--muted);">${b.vehicle_name} · ${b.bill_date}</div></div>
+          <div style="color:var(--accent);font-weight:600;">${fmtInr(b.grand_total)}</div>
+        </div>`).join('');
+  } finally { spin(false); }
+}
+
+// ============================================================
+// INCOME
+// ============================================================
+function switchIncomeTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['daily','monthly','yearly'].forEach(t =>
+    document.getElementById('income-'+t).style.display = t===tab?'block':'none');
+  if (tab==='daily')   filterDaily();
+  if (tab==='monthly') filterMonthly();
+  if (tab==='yearly')  filterYearly();
+}
+
+function incomeRow(b) {
+  return `<tr><td>${b.bill_number}</td><td>${b.cust_name||'-'}</td><td>${b.vehicle_name}</td><td>${b.bill_date}</td><td>${b.labour_name}</td><td style="color:var(--accent);font-weight:600;">${fmtInr(b.grand_total)}</td></tr>`;
+}
+
+async function filterDaily() {
+  const date = document.getElementById('filter-date')?.value || new Date().toISOString().split('T')[0];
+  spin(true);
+  try {
+    const d = await api('income_daily', { date });
+    document.getElementById('daily-tbody').innerHTML = d.rows.length === 0
+      ? `<tr><td colspan="6" class="empty-state">No records for this date</td></tr>`
+      : d.rows.map(incomeRow).join('');
+    document.getElementById('daily-total').textContent = fmtInr(d.total);
+  } finally { spin(false); }
+}
+
+async function filterMonthly() {
+  const month = document.getElementById('filter-month')?.value || (new Date().getMonth()+1);
+  const year  = document.getElementById('filter-month-year')?.value || new Date().getFullYear();
+  spin(true);
+  try {
+    const d = await api('income_monthly', { month, year });
+    document.getElementById('monthly-tbody').innerHTML = d.rows.length === 0
+      ? `<tr><td colspan="6" class="empty-state">No records for this month</td></tr>`
+      : d.rows.map(incomeRow).join('');
+    document.getElementById('monthly-total').textContent = fmtInr(d.total);
+  } finally { spin(false); }
+}
+
+async function filterYearly() {
+  const year = document.getElementById('filter-year')?.value || new Date().getFullYear();
+  spin(true);
+  try {
+    const d = await api('income_yearly', { year });
+    document.getElementById('yr-revenue').textContent  = fmtInr(d.total);
+    document.getElementById('yr-services').textContent = d.services;
+    document.getElementById('yr-avg').textContent      = fmtInr(d.avg);
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const rowMap  = {};
+    d.months.forEach(m => rowMap[m.mnum] = m);
+    document.getElementById('yearly-tbody').innerHTML = months.map((name, i) => {
+      const m = rowMap[i+1];
+      return `<tr><td>${name} ${year}</td><td>${m?m.services:0}</td><td style="color:var(--gold);">${fmtInr(m?m.total:0)}</td></tr>`;
+    }).join('');
+  } finally { spin(false); }
+}
+
+// ============================================================
+// SPARES
+// ============================================================
+async function loadSpares() {
+  const q = document.getElementById('spare-search')?.value || '';
+  spin(true);
+  try {
+    _spares = await api('get_spares', { q });
+    if (_spares.length === 0) {
+      document.getElementById('spares-tbody').innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="icon">🔧</div>No spares found.</div></td></tr>`;
+      return;
+    }
+    document.getElementById('spares-tbody').innerHTML = _spares.map((s, i) => {
+      const val = s.quantity * s.unit_price;
+      const low = parseInt(s.quantity) <= parseInt(s.min_stock);
+      return `<tr>
+        <td>${i+1}</td><td><strong>${s.part_name}</strong></td>
+        <td style="color:var(--muted);font-size:0.8rem;">${s.part_number||'-'}</td>
+        <td><span class="badge badge-blue">${s.category}</span></td>
+        <td><span style="color:${low?'var(--accent)':'inherit'};font-weight:${low?600:400};">${s.quantity}</span></td>
+        <td>${fmtInr(s.unit_price)}</td><td>${fmtInr(val)}</td>
+        <td><span class="badge ${low?'badge-red':'badge-green'}">${low?'Low Stock':'In Stock'}</span></td>
+        <td style="display:flex;gap:0.4rem;">
+          <button class="action-btn btn-primary" onclick="editSpare(${s.id})">Edit</button>
+          <button class="action-btn btn-danger" onclick="deleteSpare(${s.id})">Del</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } finally { spin(false); }
+}
+
+function openSpareModal(s = null) {
+  document.getElementById('spare-edit-id').value = s ? s.id : '';
+  document.getElementById('spare-modal-title').textContent = s ? 'Edit Spare Part' : 'Add Spare Part';
+  document.getElementById('spare-name').value     = s ? s.part_name   : '';
+  document.getElementById('spare-partno').value   = s ? s.part_number : '';
+  document.getElementById('spare-cat').value      = s ? s.category    : 'Others';
+  document.getElementById('spare-qty').value      = s ? s.quantity    : '';
+  document.getElementById('spare-price').value    = s ? s.unit_price  : '';
+  document.getElementById('spare-minstock').value = s ? s.min_stock   : '5';
+  openModal('spare-modal');
+}
+
+function editSpare(id) {
+  const s = _spares.find(x => x.id == id);
+  if (s) openSpareModal(s);
+}
+
+async function saveSpare() {
+  const payload = {
+    id:          document.getElementById('spare-edit-id').value || 0,
+    part_name:   document.getElementById('spare-name').value.trim(),
+    part_number: document.getElementById('spare-partno').value.trim(),
+    category:    document.getElementById('spare-cat').value,
+    quantity:    document.getElementById('spare-qty').value,
+    unit_price:  document.getElementById('spare-price').value,
+    min_stock:   document.getElementById('spare-minstock').value || 5,
+  };
+  if (!payload.part_name) { alert('Part name is required'); return; }
+  spin(true);
+  try {
+    await api('save_spare', payload, 'POST');
+    closeModal('spare-modal');
+    loadSpares();
+  } finally { spin(false); }
+}
+
+async function deleteSpare(id) {
+  if (!confirm('Delete this spare part?')) return;
+  spin(true);
+  try { await api('delete_spare', { id }, 'POST'); loadSpares(); }
+  finally { spin(false); }
+}
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+async function loadCustomers() {
+  const q = document.getElementById('cust-search')?.value || '';
+  spin(true);
+  try {
+    _customers = await api('get_customers', { q });
+    if (_customers.length === 0) {
+      document.getElementById('customers-tbody').innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">👥</div>No customers found.</div></td></tr>`;
+      return;
+    }
+    document.getElementById('customers-tbody').innerHTML = _customers.map((c, i) => {
+      const soonDue = c.next_service_date && new Date(c.next_service_date) <= new Date(Date.now()+7*24*60*60*1000);
+      return `<tr>
+        <td>${i+1}</td><td><strong>${c.full_name}</strong></td>
+        <td><a href="tel:${c.phone}" style="color:var(--accent);">${c.phone}</a></td>
+        <td>${c.vehicle_name}</td>
+        <td style="font-size:0.8rem;color:var(--muted);">${c.reg_number}</td>
+        <td><div style="font-size:0.8rem;">${c.last_service_date||'-'}</div><div style="font-size:0.75rem;color:var(--muted);">${c.last_service_km?c.last_service_km+' km':''}</div></td>
+        <td><div class="${soonDue?'badge badge-red':''}" style="font-size:0.8rem;">${c.next_service_date||'-'}</div><div style="font-size:0.75rem;color:var(--muted);">${c.next_service_km?c.next_service_km+' km':''}</div></td>
+        <td style="display:flex;gap:0.4rem;">
+          <button class="action-btn btn-outline" onclick="viewCustomer(${c.id})">View</button>
+          <button class="action-btn btn-primary" onclick="editCustomer(${c.id})">Edit</button>
+          <button class="action-btn btn-danger"  onclick="deleteCustomer(${c.id})">Del</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } finally { spin(false); }
+}
+
+async function viewCustomer(id) {
+  spin(true);
+  try {
+    const c = await api('get_customer', { id });
+    document.getElementById('view-cust-body').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div><div class="stat-label">Name</div><div style="margin-top:0.3rem;">${c.full_name}</div></div>
+        <div><div class="stat-label">Phone</div><div style="margin-top:0.3rem;color:var(--accent);">${c.phone}</div></div>
+        <div><div class="stat-label">Address</div><div style="margin-top:0.3rem;font-size:0.875rem;">${c.address||'-'}</div></div>
+        <div><div class="stat-label">Alt Phone</div><div style="margin-top:0.3rem;">${c.alt_phone||'-'}</div></div>
+      </div>
+      <div class="sec-title">Vehicle</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div><div class="stat-label">Vehicle</div><div style="margin-top:0.3rem;">${c.vehicle_name}</div></div>
+        <div><div class="stat-label">Reg. No</div><div style="margin-top:0.3rem;color:var(--gold);">${c.reg_number}</div></div>
+        <div><div class="stat-label">Last Service</div><div style="margin-top:0.3rem;">${c.last_service_date||'-'} ${c.last_service_km?'@ '+c.last_service_km+' km':''}</div></div>
+        <div><div class="stat-label">Next Service</div><div style="margin-top:0.3rem;color:var(--green);">${c.next_service_date||'-'} ${c.next_service_km?'@ '+c.next_service_km+' km':''}</div></div>
+      </div>
+      <div class="sec-title">Service History (${c.bills.length} bills)</div>
+      ${c.bills.length===0?'<div style="color:var(--muted);">No bills yet</div>':`<table style="width:100%;font-size:0.8rem;border-collapse:collapse;">
+        <tr style="background:rgba(233,69,96,0.1);"><th style="padding:0.5rem;text-align:left;">Bill No</th><th style="padding:0.5rem;text-align:left;">Date</th><th style="padding:0.5rem;text-align:left;">Amount</th></tr>
+        ${c.bills.map(b=>`<tr><td style="padding:0.5rem;">${b.bill_number}</td><td style="padding:0.5rem;">${b.bill_date}</td><td style="padding:0.5rem;color:var(--accent);">${fmtInr(b.grand_total)}</td></tr>`).join('')}
+      </table>`}`;
+    openModal('view-cust-modal');
+  } finally { spin(false); }
+}
+
+function openCustModal(c = null) {
+  document.getElementById('cust-edit-id').value = c ? c.id : '';
+  document.getElementById('cust-modal-title').textContent = c ? 'Edit Customer' : 'Add Customer';
+  document.getElementById('cust-name').value   = c ? c.full_name        : '';
+  document.getElementById('cust-phone').value  = c ? c.phone            : '';
+  document.getElementById('cust-phone2').value = c ? c.alt_phone        : '';
+  document.getElementById('cust-addr').value   = c ? c.address          : '';
+  document.getElementById('cust-vname').value  = c ? c.vehicle_name     : '';
+  document.getElementById('cust-regno').value  = c ? c.reg_number       : '';
+  document.getElementById('cust-sdate').value  = c ? c.last_service_date: '';
+  document.getElementById('cust-skm').value    = c ? c.last_service_km  : '';
+  document.getElementById('cust-ndate').value  = c ? c.next_service_date: '';
+  document.getElementById('cust-nkm').value    = c ? c.next_service_km  : '';
+  openModal('cust-modal');
+}
+
+function editCustomer(id) {
+  const c = _customers.find(x => x.id == id);
+  if (c) openCustModal(c);
+}
+
+async function saveCustomer() {
+  const payload = {
+    id:                document.getElementById('cust-edit-id').value || 0,
+    full_name:         document.getElementById('cust-name').value.trim(),
+    phone:             document.getElementById('cust-phone').value.trim(),
+    alt_phone:         document.getElementById('cust-phone2').value.trim(),
+    address:           document.getElementById('cust-addr').value.trim(),
+    vehicle_name:      document.getElementById('cust-vname').value.trim(),
+    reg_number:        document.getElementById('cust-regno').value.trim(),
+    last_service_date: document.getElementById('cust-sdate').value,
+    last_service_km:   document.getElementById('cust-skm').value,
+    next_service_date: document.getElementById('cust-ndate').value,
+    next_service_km:   document.getElementById('cust-nkm').value,
+  };
+  if (!payload.full_name || !payload.phone) { alert('Name and phone are required'); return; }
+  spin(true);
+  try {
+    await api('save_customer', payload, 'POST');
+    closeModal('cust-modal');
+    loadCustomers();
+  } finally { spin(false); }
+}
+
+async function deleteCustomer(id) {
+  if (!confirm('Delete this customer? This cannot be undone.')) return;
+  spin(true);
+  try { await api('delete_customer', { id }, 'POST'); loadCustomers(); }
+  finally { spin(false); }
+}
+
+// ============================================================
+// BILLING
+// ============================================================
+async function loadBills() {
+  const q = document.getElementById('bill-search')?.value || '';
+  spin(true);
+  try {
+    const bills = await api('get_bills', { q });
+    if (bills.length === 0) {
+      document.getElementById('bills-tbody').innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">🧾</div>No bills found.</div></td></tr>`;
+      return;
+    }
+    document.getElementById('bills-tbody').innerHTML = bills.map(b => `<tr>
+      <td style="color:var(--accent);font-weight:600;">${b.bill_number}</td>
+      <td>${b.bill_date}</td><td>${b.cust_name||'Walk-in'}</td>
+      <td><div>${b.vehicle_name}</div><div style="font-size:0.75rem;color:var(--muted);">${b.reg_number}</div></td>
+      <td>${b.labour_name}</td>
+      <td style="color:var(--green);font-weight:600;">${fmtInr(b.grand_total)}</td>
+      <td style="display:flex;gap:0.4rem;">
+        <button class="action-btn btn-gold" onclick="printBill(${b.id})">Print</button>
+        <button class="action-btn btn-danger" onclick="deleteBill(${b.id})">Del</button>
+      </td>
+    </tr>`).join('');
+  } finally { spin(false); }
+}
+
+async function openBillModal() {
+  spin(true);
+  try {
+    // Load next bill number and customers
+    const [bn, custs, sprs] = await Promise.all([
+      api('next_bill_no'),
+      api('get_customers', { q: '' }),
+      api('get_spares', { q: '' })
+    ]);
+    _customers = custs;
+    _spares    = sprs;
+
+    document.getElementById('bill-no').value   = bn.bill_number;
+    document.getElementById('bill-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('bill-labour').value        = '';
+    document.getElementById('bill-phone').value         = '';
+    document.getElementById('bill-vname').value         = '';
+    document.getElementById('bill-regno').value         = '';
+    document.getElementById('bill-curkm').value         = '';
+    document.getElementById('bill-nextdate').value      = '';
+    document.getElementById('bill-nextkm').value        = '';
+    document.getElementById('bill-labour-charge').value = '';
+
+    // Populate customer dropdown
+    const sel = document.getElementById('bill-cust');
+    sel.innerHTML = '<option value="">-- Select Customer --</option>';
+    _customers.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.id; o.textContent = c.full_name + ' (' + c.reg_number + ')';
+      sel.appendChild(o);
+    });
+
+    // Reset spare rows
+    document.getElementById('spare-items-wrap').innerHTML = '';
+    addSpareRow();
+    calcBillTotal();
+    openModal('bill-modal');
+  } finally { spin(false); }
+}
+
+function fillCustDetails() {
+  const id = parseInt(document.getElementById('bill-cust').value);
+  const c  = _customers.find(x => x.id == id);
+  if (c) {
+    document.getElementById('bill-phone').value = c.phone;
+    document.getElementById('bill-vname').value = c.vehicle_name;
+    document.getElementById('bill-regno').value = c.reg_number;
+  }
+}
+
+function addSpareRow() {
+  const wrap = document.getElementById('spare-items-wrap');
+  const row  = document.createElement('div');
+  row.className = 'spare-item-row';
+  const spareOpts = _spares.map(s =>
+    `<option value="${s.id}" data-price="${s.unit_price}" data-name="${s.part_name}">${s.part_name}</option>`
+  ).join('');
+  row.innerHTML = `
+    <select class="spare-select" onchange="fillSparePrice(this)">
+      <option value="">-- Select Spare --</option>${spareOpts}
+      <option value="custom">Custom Item</option>
+    </select>
+    <input class="spare-custom-name" type="text" placeholder="Item name" style="display:none;" />
+    <input class="spare-qty" type="number" placeholder="Qty" value="1" min="1" oninput="calcBillTotal()" />
+    <input class="spare-unit-price" type="number" placeholder="Unit Price ₹" oninput="calcBillTotal()" />
+    <input class="spare-amount" type="number" placeholder="Amount ₹" readonly style="opacity:0.7;" />
+    <button class="action-btn btn-danger" onclick="this.parentElement.remove();calcBillTotal()">×</button>`;
+  wrap.appendChild(row);
+}
+
+function fillSparePrice(sel) {
+  const row   = sel.parentElement;
+  const opt   = sel.options[sel.selectedIndex];
+  const customInput = row.querySelector('.spare-custom-name');
+  if (sel.value === 'custom') {
+    customInput.style.display = 'block';
+  } else {
+    customInput.style.display = 'none';
+    customInput.value = '';
+    const price = opt.getAttribute('data-price');
+    if (price) row.querySelector('.spare-unit-price').value = price;
+  }
+  calcBillTotal();
+}
+
+function calcBillTotal() {
+  let spareTotal = 0;
+  document.querySelectorAll('.spare-item-row').forEach(row => {
+    const qty   = parseFloat(row.querySelector('.spare-qty')?.value)        || 0;
+    const price = parseFloat(row.querySelector('.spare-unit-price')?.value) || 0;
+    const amt   = qty * price;
+    const amtEl = row.querySelector('.spare-amount');
+    if (amtEl) amtEl.value = amt.toFixed(2);
+    spareTotal += amt;
+  });
+  const labour = parseFloat(document.getElementById('bill-labour-charge')?.value) || 0;
+  const grand  = spareTotal + labour;
+  document.getElementById('bill-spare-total').textContent  = fmtInr(spareTotal);
+  document.getElementById('bill-labour-display').textContent = fmtInr(labour);
+  document.getElementById('bill-grand-total').textContent  = fmtInr(grand);
+}
+
+async function saveBill() {
+  const custId = parseInt(document.getElementById('bill-cust').value) || 0;
+  const date   = document.getElementById('bill-date').value;
+  const labour = document.getElementById('bill-labour').value.trim();
+  if (!custId || !date || !labour) { alert('Customer, date, and labour name are required'); return; }
+
+  const spares = [];
+  document.querySelectorAll('.spare-item-row').forEach(row => {
+    const sel      = row.querySelector('.spare-select');
+    const customIn = row.querySelector('.spare-custom-name');
+    const qty      = parseFloat(row.querySelector('.spare-qty').value)        || 0;
+    const price    = parseFloat(row.querySelector('.spare-unit-price').value) || 0;
+    if (!sel.value || qty <= 0) return;
+
+    let itemName = '', sparePartId = null;
+    if (sel.value === 'custom') {
+      itemName = customIn.value.trim() || 'Custom Item';
+    } else {
+      sparePartId = parseInt(sel.value);
+      itemName    = sel.options[sel.selectedIndex].getAttribute('data-name');
+    }
+    spares.push({ item_name: itemName, spare_part_id: sparePartId, quantity: qty, unit_price: price });
+  });
+
+  const payload = {
+    customer_id:       custId,
+    bill_date:         date,
+    labour_name:       labour,
+    labour_charge:     parseFloat(document.getElementById('bill-labour-charge').value) || 0,
+    vehicle_name:      document.getElementById('bill-vname').value,
+    reg_number:        document.getElementById('bill-regno').value,
+    current_km:        parseInt(document.getElementById('bill-curkm').value)    || 0,
+    next_service_date: document.getElementById('bill-nextdate').value,
+    next_service_km:   parseInt(document.getElementById('bill-nextkm').value)   || 0,
+    spares,
+  };
+
+  spin(true);
+  try {
+    const res = await api('save_bill', payload, 'POST');
+    closeModal('bill-modal');
+    loadBills();
+    alert('Bill saved: ' + res.bill_number);
+  } finally { spin(false); }
+}
+
+async function deleteBill(id) {
+  if (!confirm('Delete this bill?')) return;
+  spin(true);
+  try { await api('delete_bill', { id }, 'POST'); loadBills(); }
+  finally { spin(false); }
+}
+
+// ============================================================
+// PRINT BILL
+// ============================================================
+async function printBill(id) {
+  spin(true);
+  try {
+    const b = await api('get_bill', { id });
+    const spareRows  = b.spares.map((s, i) =>
+      `<tr><td>${i+1}</td><td>${s.item_name}</td><td>${s.quantity}</td><td>₹${parseFloat(s.unit_price).toLocaleString('en-IN')}</td><td>₹${parseFloat(s.line_total||s.quantity*s.unit_price).toLocaleString('en-IN')}</td></tr>`).join('');
+    const spareTotal = b.spares.reduce((t, s) => t + parseFloat(s.line_total||s.quantity*s.unit_price), 0);
+
+    document.getElementById('print-bill').innerHTML = `
+      <div class="bill-sheet">
+        <div class="bill-header">
+          <h1>GANESH AUTO CONSULTING</h1>
+          <p>Two Wheeler Service Centre</p>
+          <p>GST No: 33XXXXX0000X1Z5 &nbsp;|&nbsp; Phone: 9XXXXXXXXX</p>
+        </div>
+        <div class="bill-meta">
+          <div><strong>Bill No:</strong> ${b.bill_number}</div>
+          <div><strong>Date:</strong> ${new Date(b.bill_date).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}</div>
+          <div><strong>Customer:</strong> ${b.cust_name||'Walk-in'}</div>
+          <div><strong>Phone:</strong> ${b.phone||'-'}</div>
+          <div><strong>Vehicle:</strong> ${b.vehicle_name}</div>
+          <div><strong>Reg. No:</strong> ${b.reg_number}</div>
+          <div><strong>Current KM:</strong> ${b.current_km?b.current_km+' km':'-'}</div>
+          <div><strong>Technician:</strong> ${b.labour_name}</div>
+          <div><strong>Next Service Date:</strong> ${b.next_service_date||'-'}</div>
+          <div><strong>Next Service KM:</strong> ${b.next_service_km?b.next_service_km+' km':'-'}</div>
+        </div>
+        <div class="bill-section-title">Spare Parts</div>
+        <table class="bill-table">
+          <thead><tr><th>#</th><th>Part Name</th><th>Qty</th><th>Unit Price</th><th>Amount</th></tr></thead>
+          <tbody>
+            ${spareRows}
+            <tr><td colspan="4" style="text-align:right;font-weight:700;">Spares Total</td><td>₹${spareTotal.toLocaleString('en-IN')}</td></tr>
+          </tbody>
+        </table>
+        <div class="bill-section-title">Charges Summary</div>
+        <table class="bill-table"><tbody>
+          <tr><td>Labour / Service Charge</td><td style="text-align:right;">₹${parseFloat(b.labour_charge||0).toLocaleString('en-IN')}</td></tr>
+          <tr><td>Spare Parts Total</td><td style="text-align:right;">₹${spareTotal.toLocaleString('en-IN')}</td></tr>
+        </tbody></table>
+        <div class="bill-total"><strong>Grand Total: ₹${parseFloat(b.grand_total).toLocaleString('en-IN')}</strong></div>
+        <div class="bill-sign">
+          <div>Customer Signature: _______________</div>
+          <div>Authorized Signature: _______________</div>
+        </div>
+        <div class="bill-footer">
+          Thank you for choosing Ganesh Auto Consulting! Drive Safe.<br>
+          Warranty: 1 month / 1000 km on spare parts (whichever comes first)
+        </div>
+      </div>`;
+    setTimeout(() => window.print(), 300);
+  } finally { spin(false); }
+}
+
+// ============================================================
+// INIT DATE DEFAULTS
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  const fi  = document.getElementById('filter-date');
+  if (fi) fi.value = now.toISOString().split('T')[0];
+  const fm  = document.getElementById('filter-month');
+  if (fm) fm.value = now.getMonth() + 1;
+  const fmy = document.getElementById('filter-month-year');
+  if (fmy) fmy.value = now.getFullYear();
+  const fy  = document.getElementById('filter-year');
+  if (fy) fy.value = now.getFullYear();
+});
+</script>
+</body>
+</html>
